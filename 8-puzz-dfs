@@ -1,0 +1,75 @@
+START = (1, 2, 3,
+         4, 0, 6,
+         7, 5, 8)
+
+GOAL = (1, 2, 3,
+        4, 5, 6,
+        7, 8, 0)
+
+
+def get_successors(state):
+    successors = []
+    blank = state.index(0)
+    row, col = divmod(blank, 3)
+
+    moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+    for dr, dc in moves:
+        new_row = row + dr
+        new_col = col + dc
+
+        if 0 <= new_row < 3 and 0 <= new_col < 3:
+            new_blank = new_row * 3 + new_col
+            new_state = list(state)
+
+            new_state[blank], new_state[new_blank] = (
+                new_state[new_blank], new_state[blank]
+            )
+
+            successors.append(tuple(new_state))
+
+    return successors
+
+
+def dfs(start, goal, max_nodes=100000):
+    stack = [(start, [start])]
+    visited = set()
+    nodes = 0
+
+    while stack:
+        state, path = stack.pop()
+
+        if state == goal:
+            return path
+
+        if state in visited:
+            continue
+
+        visited.add(state)
+        nodes += 1
+
+        if nodes >= max_nodes:
+            break
+
+        for next_state in get_successors(state):
+            if next_state not in visited:
+                stack.append((next_state, path + [next_state]))
+
+    return None
+
+
+def print_solution(path):
+    if path is None:
+        print("No solution found.")
+        return
+
+    print("Solution found in", len(path) - 1, "moves:")
+
+    for state in path:
+        for i in range(0, 9, 3):
+            print(state[i:i + 3])
+        print()
+
+
+path = dfs(START, GOAL)
+print_solution(path)
